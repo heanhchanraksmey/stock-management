@@ -4,6 +4,7 @@ import kh.edu.istad.restapi.model.Category;
 import kh.edu.istad.restapi.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -14,6 +15,14 @@ import java.util.List;
 public class CategoryController {
 
     private final CategoryRepository categoryRepository;
+
+    // Create category
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public Category create(@RequestBody Category category) {
+        category.setId(null);
+        return categoryRepository.save(category);
+    }
 
     // Get all categories
     @GetMapping

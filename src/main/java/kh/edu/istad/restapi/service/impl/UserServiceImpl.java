@@ -27,7 +27,10 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public List<UserResponse> getAll() {
-        return List.of();
+        return userRepository.findAll()
+                .stream()
+                .map(userMapper::userToUserResponse)
+                .toList();
     }
 
     @Override
@@ -50,19 +53,21 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponse create(UserCreateRequest userCreateRequest) {
+        if (userCreateRequest == null
+                || userCreateRequest.name() == null || userCreateRequest.name().isBlank()
+                || userCreateRequest.username() == null || userCreateRequest.username().isBlank()
+                || userCreateRequest.password() == null || userCreateRequest.password().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "name, username, and password are required");
+        }
+
         // validate username
-//        userRepository.findByUsername(userCreateRequest.username()).ifPresent(user -> {
-//            throw new ResponseStatusException(
-//                    HttpStatus.CONFLICT,
-//                    "Username already exists");
-//        });
-        if(userRepository.existsByUsername(userCreateRequest.username())){
+        if (userRepository.existsByUsername(userCreateRequest.username())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Username already exists");
         }
-
-        // validate password
 
         // transfer or map dto to entity
         User user = userMapper.mapUserCreateRequestToUser(userCreateRequest);
@@ -84,6 +89,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Page<UserResponse> getAllWithPaging(int pageNumber, int pageSize) {
-        return null;
+        return getAllUserWithPagination(pageNumber, pageSize);
     }
 }

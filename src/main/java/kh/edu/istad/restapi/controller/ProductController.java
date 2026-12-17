@@ -3,6 +3,7 @@ package kh.edu.istad.restapi.controller;
 import kh.edu.istad.restapi.model.Product;
 import kh.edu.istad.restapi.repository.ProductRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -13,6 +14,14 @@ import java.util.List;
 public class ProductController {
 
     private final ProductRepository productRepository;
+
+    // Create product
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public Product create(@RequestBody Product product) {
+        product.setId(null);
+        return productRepository.save(product);
+    }
 
     // Get all products
     @GetMapping
